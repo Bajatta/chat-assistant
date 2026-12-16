@@ -47,6 +47,36 @@ export default function Home() {
     setActiveId(id);
   }
 
+  function handlePin(id: string) {
+    setThreads((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, pinned: !t.pinned } : t))
+    );
+  }
+
+  function handleRename(id: string, title: string) {
+    const clean = title.trim();
+    if (!clean) return;
+    setThreads((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, title: clean } : t))
+    );
+  }
+
+  function handleDelete(id: string) {
+    const remaining = threads.filter((t) => t.id !== id);
+    if (remaining.length === 0) {
+      const fresh: Thread = {
+        id: String(Date.now()),
+        title: "New chat",
+        messages: [],
+      };
+      setThreads([fresh]);
+      setActiveId(fresh.id);
+      return;
+    }
+    setThreads(remaining);
+    if (id === active.id) setActiveId(remaining[0].id);
+  }
+
   function handleSend(text: string, files: string[] = []) {
     const threadId = active.id;
     const userMsg: Message = {
@@ -99,6 +129,9 @@ export default function Home() {
         activeId={active.id}
         onSelect={setActiveId}
         onNew={handleNew}
+        onPin={handlePin}
+        onRename={handleRename}
+        onDelete={handleDelete}
       />
       <main className="flex flex-1 flex-col">
         <div className="flex-1 overflow-y-auto p-6">
@@ -110,3 +143,4 @@ export default function Home() {
     </div>
   );
 }
+

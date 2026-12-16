@@ -9,6 +9,7 @@ export type Thread = {
   id: string;
   title: string;
   messages: Message[];
+  pinned?: boolean;
 };
 
 
