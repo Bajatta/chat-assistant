@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import Sidebar from "@/components/chat/Sidebar";
 import MessageFeed from "@/components/chat/MessageFeed";
 import PromptInput from "@/components/chat/PromptInput";
+import QuickPrompts from "@/components/chat/QuickPrompts";
 import { mockMessages, mockReply } from "@/lib/mockChats";
 import { Message, Thread } from "@/lib/types";
-
 const STORAGE_KEY = "chat-threads";
 
 const initialThreads: Thread[] = [
@@ -100,7 +100,8 @@ export default function Home() {
         <div className="flex-1 overflow-y-auto p-6">
           <MessageFeed messages={active.messages} />
         </div>
-        <PromptInput onSend={handleSend} />
+        <QuickPrompts onPick={handleSend} />
+	<PromptInput onSend={handleSend} />
       </main>
     </div>
   );
