@@ -2,6 +2,7 @@ export type Message = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  attachments?: string[];
 };
 
 export type Thread = {

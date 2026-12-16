@@ -6,6 +6,7 @@ import PromptInput from "@/components/chat/PromptInput";
 import QuickPrompts from "@/components/chat/QuickPrompts";
 import { mockMessages, mockReply } from "@/lib/mockChats";
 import { Message, Thread } from "@/lib/types";
+
 const STORAGE_KEY = "chat-threads";
 
 const initialThreads: Thread[] = [
@@ -19,7 +20,6 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false);
   const active = threads.find((t) => t.id === activeId) ?? threads[0];
 
-  // Load saved chats once, when the page first opens
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -34,7 +34,6 @@ export default function Home() {
     setLoaded(true);
   }, []);
 
-  // Save every time the chats change
   useEffect(() => {
     if (!loaded) return;
     try {
@@ -48,9 +47,14 @@ export default function Home() {
     setActiveId(id);
   }
 
-  function handleSend(text: string) {
+  function handleSend(text: string, files: string[] = []) {
     const threadId = active.id;
-    const userMsg: Message = { id: String(Date.now()), role: "user", text };
+    const userMsg: Message = {
+      id: String(Date.now()),
+      role: "user",
+      text,
+      attachments: files.length > 0 ? files : undefined,
+    };
     const replyId = String(Date.now() + 1);
 
     setThreads((prev) =>
@@ -101,7 +105,7 @@ export default function Home() {
           <MessageFeed messages={active.messages} />
         </div>
         <QuickPrompts onPick={handleSend} />
-	<PromptInput onSend={handleSend} />
+        <PromptInput onSend={handleSend} />
       </main>
     </div>
   );
