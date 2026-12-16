@@ -1,3 +1,4 @@
+
 import { Message } from "./types";
 
 export const mockMessages: Message[] = [
@@ -9,11 +10,11 @@ export const mockMessages: Message[] = [
   },
 ];
 
-export const mockReply = `Under **FINRA Rule 2210**, communications with the public must be:
+export const mockReply = `Under [FINRA Rule 2210 § 1](#cite-finra-2210-1), communications with the public must be:
 
 - Fair and balanced
 - Not misleading
-- Free of guaranteed returns
+- Free of guaranteed returns, see [FINRA Rule 2210 § 4](#cite-finra-2210-4)
 
 | Check | Status |
 |---|---|
@@ -21,3 +22,4 @@ export const mockReply = `Under **FINRA Rule 2210**, communications with the pub
 | Guaranteed returns | Not allowed |
 
 Always check your wording against the rule.`;
+
