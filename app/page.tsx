@@ -1,10 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "@/components/chat/Sidebar";
 import MessageFeed from "@/components/chat/MessageFeed";
 import PromptInput from "@/components/chat/PromptInput";
 import { mockMessages, mockReply } from "@/lib/mockChats";
 import { Message, Thread } from "@/lib/types";
+
+const STORAGE_KEY = "chat-threads";
 
 const initialThreads: Thread[] = [
   { id: "t1", title: "FINRA Rule 2210", messages: mockMessages },
@@ -14,7 +16,31 @@ const initialThreads: Thread[] = [
 export default function Home() {
   const [threads, setThreads] = useState<Thread[]>(initialThreads);
   const [activeId, setActiveId] = useState("t1");
-  const active = threads.find((t) => t.id === activeId)!;
+  const [loaded, setLoaded] = useState(false);
+  const active = threads.find((t) => t.id === activeId) ?? threads[0];
+
+  // Load saved chats once, when the page first opens
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (Array.isArray(data.threads) && data.threads.length > 0) {
+          setThreads(data.threads);
+          setActiveId(data.activeId ?? data.threads[0].id);
+        }
+      }
+    } catch {}
+    setLoaded(true);
+  }, []);
+
+  // Save every time the chats change
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ threads, activeId }));
+    } catch {}
+  }, [threads, activeId, loaded]);
 
   function handleNew() {
     const id = String(Date.now());
@@ -23,7 +49,7 @@ export default function Home() {
   }
 
   function handleSend(text: string) {
-    const threadId = activeId;
+    const threadId = active.id;
     const userMsg: Message = { id: String(Date.now()), role: "user", text };
     const replyId = String(Date.now() + 1);
 
@@ -66,7 +92,7 @@ export default function Home() {
     <div className="flex h-screen bg-white text-black">
       <Sidebar
         threads={threads}
-        activeId={activeId}
+        activeId={active.id}
         onSelect={setActiveId}
         onNew={handleNew}
       />
