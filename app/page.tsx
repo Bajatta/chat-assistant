@@ -111,6 +111,27 @@ export default function Home() {
     if (id === active.id) setActiveId(remaining[0].id);
   }
 
+  // Types the fake reply out, a couple of characters at a time
+  function streamReply(threadId: string, replyId: string) {
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 2;
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === threadId
+            ? {
+                ...t,
+                messages: t.messages.map((m) =>
+                  m.id === replyId ? { ...m, text: mockReply.slice(0, i) } : m
+                ),
+              }
+            : t
+        )
+      );
+      if (i >= mockReply.length) clearInterval(timer);
+    }, 30);
+  }
+
   function handleSend(text: string, files: string[] = []) {
     const threadId = active.id;
     const userMsg: Message = {
@@ -137,23 +158,50 @@ export default function Home() {
       )
     );
 
-    let i = 0;
-    const timer = setInterval(() => {
-      i += 2;
-      setThreads((prev) =>
-        prev.map((t) =>
-          t.id === threadId
-            ? {
-                ...t,
-                messages: t.messages.map((m) =>
-                  m.id === replyId ? { ...m, text: mockReply.slice(0, i) } : m
-                ),
-              }
-            : t
-        )
-      );
-      if (i >= mockReply.length) clearInterval(timer);
-    }, 30);
+    streamReply(threadId, replyId);
+  }
+
+  // Regenerate: clear one reply and type it out again
+  function handleRegenerate(replyId: string) {
+    const threadId = active.id;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === replyId ? { ...m, text: "" } : m
+              ),
+            }
+          : t
+      )
+    );
+    streamReply(threadId, replyId);
+  }
+
+  // Edit: change your message, drop everything after it, and get a new reply
+  function handleEdit(messageId: string, newText: string) {
+    const threadId = active.id;
+    const replyId = String(Date.now() + 1);
+
+    setThreads((prev) =>
+      prev.map((t) => {
+        if (t.id !== threadId) return t;
+        const index = t.messages.findIndex((m) => m.id === messageId);
+        if (index === -1) return t;
+        const edited: Message = { ...t.messages[index], text: newText };
+        return {
+          ...t,
+          messages: [
+            ...t.messages.slice(0, index),
+            edited,
+            { id: replyId, role: "assistant", text: "" },
+          ],
+        };
+      })
+    );
+
+    streamReply(threadId, replyId);
   }
 
   return (
@@ -225,6 +273,8 @@ export default function Home() {
             messages={active.messages}
             matchIds={matchIds}
             currentMatchId={currentMatchId}
+            onRegenerate={handleRegenerate}
+            onEdit={handleEdit}
           />
         </div>
         <QuickPrompts onPick={handleSend} />
