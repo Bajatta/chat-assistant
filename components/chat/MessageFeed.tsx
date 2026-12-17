@@ -92,3 +92,4 @@ export default function MessageFeed({ messages }: { messages: Message[] }) {
     </div>
   );
 }
+

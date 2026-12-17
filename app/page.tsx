@@ -20,7 +20,19 @@ export default function Home() {
   const [threads, setThreads] = useState<Thread[]>(baseThreads);
   const [activeId, setActiveId] = useState("t1");
   const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState("");
+  const [matchIndex, setMatchIndex] = useState(0);
   const active = threads.find((t) => t.id === activeId) ?? threads[0];
+
+  // Search: which messages in this chat contain the keyword
+  const q = query.trim().toLowerCase();
+  const matchIds = q
+    ? active.messages
+        .filter((m) => m.text.toLowerCase().includes(q))
+        .map((m) => m.id)
+    : [];
+  const currentMatchId =
+    matchIds.length > 0 ? matchIds[matchIndex % matchIds.length] : null;
 
   useEffect(() => {
     let restored = false;
@@ -52,6 +64,12 @@ export default function Home() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ threads, activeId }));
     } catch {}
   }, [threads, activeId, loaded]);
+
+  // Clear the search when you switch chats
+  useEffect(() => {
+    setQuery("");
+    setMatchIndex(0);
+  }, [activeId]);
 
   function handleNew() {
     const id = String(Date.now());
@@ -150,8 +168,64 @@ export default function Home() {
         onDelete={handleDelete}
       />
       <main className="flex flex-1 flex-col">
+        <div className="flex items-center gap-2 border-b p-3">
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setMatchIndex(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && matchIds.length > 0)
+                setMatchIndex((i) => (i + 1) % matchIds.length);
+            }}
+            placeholder="Search this chat..."
+            className="flex-1 rounded border bg-white p-2 text-sm text-black"
+          />
+          {q && (
+            <span className="whitespace-nowrap text-sm text-gray-500">
+              {matchIds.length === 0
+                ? "No matches"
+                : `${(matchIndex % matchIds.length) + 1} of ${matchIds.length}`}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={matchIds.length === 0}
+            onClick={() =>
+              setMatchIndex((i) => (i - 1 + matchIds.length) % matchIds.length)
+            }
+            className="rounded border px-2 py-1 text-sm disabled:opacity-40"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            disabled={matchIds.length === 0}
+            onClick={() => setMatchIndex((i) => (i + 1) % matchIds.length)}
+            className="rounded border px-2 py-1 text-sm disabled:opacity-40"
+          >
+            ↓
+          </button>
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setMatchIndex(0);
+              }}
+              className="rounded border px-2 py-1 text-sm"
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <div className="flex-1 overflow-y-auto p-6">
-          <MessageFeed messages={active.messages} />
+          <MessageFeed
+            messages={active.messages}
+            matchIds={matchIds}
+            currentMatchId={currentMatchId}
+          />
         </div>
         <QuickPrompts onPick={handleSend} />
         <PromptInput onSend={handleSend} />
@@ -159,3 +233,4 @@ export default function Home() {
     </div>
   );
 }
+
