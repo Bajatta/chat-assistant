@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Compliance Chat Assistant
 
-## Getting Started
+A real-time chat interface with a simulated AI compliance assistant, built for the Frontend Engineering Platform brief (Task 2). All data is mocked, so no backend or API keys are needed.
 
-First, run the development server:
+## Tech stack
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- react-markdown and remark-gfm for formatted replies
+
+## Features
+
+- **Thread sidebar:** create new chats, switch between them, and group them by date (Today, Yesterday, Previous 7 Days). Pin, rename and delete threads.
+- **Saved state:** chats are stored in the browser's `localStorage`, so they survive a reload.
+- **Streaming replies:** the assistant's reply types out gradually, simulating a live response.
+- **Rich Markdown:** replies support bold text, bullet lists and tables.
+- **Citation pills:** clickable source tags in replies that open a popover with the excerpt and source.
+- **Attachments:** attach files with a button or drag and drop, shown as chips in the prompt box and on sent messages.
+- **Quick prompts:** suggested prompt chips above the input.
+- **In-chat search:** highlight matching messages and jump between them with the arrow buttons or Enter.
+- **Message actions:** Copy, Regenerate, thumbs up and down, and Edit and resend your own messages.
+
+## Run it locally
+
+You need Node.js (LTS version).
 
 ```bash
+git clone https://github.com/Bajatta/chat-assistant.git
+cd chat-assistant
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  page.tsx                 Main page: state, sending, streaming, search
+components/chat/
+  Sidebar.tsx              Thread list and thread actions
+  MessageFeed.tsx          Message bubbles, Markdown, message actions
+  CitationPill.tsx         Citation pill and popover
+  PromptInput.tsx          Text box, attachments, drag and drop
+  QuickPrompts.tsx         Suggested prompt chips
+lib/
+  types.ts                 Message and Thread types
+  mockChats.ts             Mock messages and the simulated reply
+  citations.ts             Mock citation sources
+```
 
-## Learn More
+## Design notes
 
-To learn more about Next.js, take a look at the following resources:
+- **State:** React `useState` holds the threads, and a `useEffect` saves them to `localStorage` on every change.
+- **Streaming:** a timer adds a few characters of the mock reply at a time.
+- **Citations:** the reply text contains links like `#cite-finra-2210-4`. The Markdown renderer turns these into pills and looks up their details in `citations.ts`.
+- **Attachments:** only file names are kept. Nothing is uploaded.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Known limitations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Replies are mocked and always return the same text. There is no real AI or backend.
+- Code blocks in replies have no copy button yet.
+- Thumbs up and down votes are not saved after a reload.
+- The citation excerpts are placeholder text, not real rule wording.
