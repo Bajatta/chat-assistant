@@ -8,19 +8,22 @@ import { mockMessages, mockReply } from "@/lib/mockChats";
 import { Message, Thread } from "@/lib/types";
 
 const STORAGE_KEY = "chat-threads";
+const DAY = 86400000;
 
-const initialThreads: Thread[] = [
+const baseThreads: Thread[] = [
   { id: "t1", title: "FINRA Rule 2210", messages: mockMessages },
   { id: "t2", title: "Disclosure review", messages: [] },
+  { id: "t3", title: "Archive review", messages: [] },
 ];
 
 export default function Home() {
-  const [threads, setThreads] = useState<Thread[]>(initialThreads);
+  const [threads, setThreads] = useState<Thread[]>(baseThreads);
   const [activeId, setActiveId] = useState("t1");
   const [loaded, setLoaded] = useState(false);
   const active = threads.find((t) => t.id === activeId) ?? threads[0];
 
   useEffect(() => {
+    let restored = false;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -28,9 +31,18 @@ export default function Home() {
         if (Array.isArray(data.threads) && data.threads.length > 0) {
           setThreads(data.threads);
           setActiveId(data.activeId ?? data.threads[0].id);
+          restored = true;
         }
       }
     } catch {}
+    if (!restored) {
+      const now = Date.now();
+      setThreads([
+        { ...baseThreads[0], createdAt: now },
+        { ...baseThreads[1], createdAt: now - DAY },
+        { ...baseThreads[2], createdAt: now - 3 * DAY },
+      ]);
+    }
     setLoaded(true);
   }, []);
 
@@ -43,7 +55,10 @@ export default function Home() {
 
   function handleNew() {
     const id = String(Date.now());
-    setThreads((prev) => [{ id, title: "New chat", messages: [] }, ...prev]);
+    setThreads((prev) => [
+      { id, title: "New chat", messages: [], createdAt: Date.now() },
+      ...prev,
+    ]);
     setActiveId(id);
   }
 
@@ -68,6 +83,7 @@ export default function Home() {
         id: String(Date.now()),
         title: "New chat",
         messages: [],
+        createdAt: Date.now(),
       };
       setThreads([fresh]);
       setActiveId(fresh.id);
@@ -143,4 +159,3 @@ export default function Home() {
     </div>
   );
 }
-

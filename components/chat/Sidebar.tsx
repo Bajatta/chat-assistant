@@ -36,7 +36,10 @@ export default function Sidebar({
 }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  const now = Date.now();
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+	  setNow(Date.now());
+  }, []);			  
 
   function startEdit(t: Thread) {
     setEditingId(t.id);
@@ -47,6 +50,10 @@ export default function Sidebar({
     if (editingId) onRename(editingId, draft);
     setEditingId(null);
   }
+
+  if (now === null) {
+	  return <aside className="w-64 bg-gray-900 p-4 text-white" />;
+  }	  
 
   return (
     <aside className="w-64 overflow-y-auto bg-gray-900 p-4 text-white">
@@ -129,6 +136,7 @@ export default function Sidebar({
     </aside>
   );
 }
+
 
 
 
